@@ -255,6 +255,12 @@ A local E2E environment   whether one ships (an `e2e/docker/` stack and its up/s
 
 **"How things get registered" deserves particular care.** If registration is automatic through directory scanning, implementation only has to drop its own file in, and the aggregation-file problem disappears entirely. If appending is required, several checkpoints end up touching the same single place. **It is the highest-value thing to check.**
 
+## How much memory a jest worker takes
+
+**Per-worker memory: `2048` MB.** `/hora-fast` passes it to `run-heavy.mjs` as `--worker-memory`. It is the resident peak of one worker. The script divides the memory still available by it for the worker count, caps each worker's heap at it, and recycles a worker that has passed half of it once it finishes a file.
+
+**The figure is measured, not guessed.** A backend suite of 803 files passed at it with 4 workers, each peaking under 1.4 GB resident and the whole run under 5.3 GB. Without the recycle, a worker grew past 4 GB and crashed with `Jest worker ran out of memory`.
+
 ## What upstream is still missing
 
 Report what is noticed; never rewrite upstream.
