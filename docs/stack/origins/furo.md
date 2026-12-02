@@ -120,6 +120,12 @@ npm scripts               the names of the dev / test / lint commands
 
 **`npm run e2e:browser` writes outside the project.** It fetches Chromium into a cache the whole machine shares, once per machine, so a guard that keeps writes inside the project may refuse it. That is the reason to run it early, while somebody is there to allow it.
 
+## How much memory a jest worker takes
+
+**Per-worker memory: `768` MB.** `/hora-fast` passes it to `run-heavy.mjs` as `--worker-memory`. It is the resident peak of one worker. The script divides the memory still available by it for the worker count, caps each worker's heap at it, and recycles a worker that has passed half of it once it finishes a file.
+
+**The figure is measured, not guessed.** A frontend suite of 674 files passed at it with 11 workers, each peaking under 600 MB resident and the whole run under 6.2 GB.
+
 ## What upstream is still missing
 
 Report what is noticed; never rewrite upstream.
