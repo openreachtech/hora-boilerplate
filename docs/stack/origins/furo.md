@@ -122,7 +122,7 @@ npm scripts               the names of the dev / test / lint commands
 
 ## How much memory a jest worker takes
 
-**Per-worker memory: `768` MB.** `/hora-fast` passes it to `run-heavy.mjs` as `--worker-memory`. It is the resident peak of one worker. The script divides the memory still available by it for the worker count, caps each worker's heap at it, and recycles a worker that has passed half of it once it finishes a file.
+**Per-worker memory: `768` MB.** `/hora-fast` passes it to `run-heavy.mjs` as `--worker-memory`. It is the resident peak of one worker. The script recycles a worker whose heap has passed a quarter of it once it finishes a file, caps each worker's heap at it plus that quarter, and divides the memory still available, less a quarter for the jest parent, by that cap for the worker count.
 
 **The figure is measured, not guessed.** A frontend suite of 674 files passed at it with 11 workers, each peaking under 600 MB resident and the whole run under 6.2 GB.
 
