@@ -257,7 +257,7 @@ A local E2E environment   whether one ships (an `e2e/docker/` stack and its up/s
 
 ## How much memory a jest worker takes
 
-**Per-worker memory: `2048` MB.** `/hora-fast` passes it to `run-heavy.mjs` as `--worker-memory`. It is the resident peak of one worker. The script divides the memory still available by it for the worker count, caps each worker's heap at it, and recycles a worker that has passed half of it once it finishes a file.
+**Per-worker memory: `2048` MB.** `/hora-fast` passes it to `run-heavy.mjs` as `--worker-memory`. It is the resident peak of one worker. The script recycles a worker whose heap has passed a quarter of it once it finishes a file, caps each worker's heap at it plus that quarter, and divides the memory still available, less a quarter for the jest parent, by that cap for the worker count.
 
 **The figure is measured, not guessed.** A backend suite of 803 files passed at it with 4 workers, each peaking under 1.4 GB resident and the whole run under 5.3 GB. Without the recycle, a worker grew past 4 GB and crashed with `Jest worker ran out of memory`.
 

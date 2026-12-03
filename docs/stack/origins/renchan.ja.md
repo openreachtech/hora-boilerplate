@@ -257,7 +257,7 @@ npm scripts               test / lint / db コマンドの名前
 
 ## jest の worker 1 つが使うメモリ
 
-**worker 1 つあたりのメモリ: `2048` MB。** `/hora-fast` はこの値を `--worker-memory` として `run-heavy.mjs` に渡します。これは worker 1 つの常駐メモリの上限です。script は空いているメモリをこの値で割って worker の数を決め、各 worker の heap をこの値で抑え、ファイルを 1 つ終えた時点でこの値の半分を超えている worker を作り直します。
+**worker 1 つあたりのメモリ: `2048` MB。** `/hora-fast` はこの値を `--worker-memory` として `run-heavy.mjs` に渡します。これは worker 1 つの常駐メモリの上限です。script はファイルを 1 つ終えた時点で heap がこの値の 4 分の 1 を超えた worker を作り直し、各 worker の heap をこの値の 1.25 倍で抑え、空きメモリから jest の親プロセス分の 4 分の 1 を引いてその上限で割り、worker の数を決めます。
 
 **推測ではなく実測の値です。** 803 ファイルの backend の suite は、この値と 4 worker で通り、各 worker の常駐メモリは 1.4 GB 未満、実行全体でも 5.3 GB 未満に収まりました。作り直しがないと、worker は 4 GB を超えて `Jest worker ran out of memory` で落ちました。
 
