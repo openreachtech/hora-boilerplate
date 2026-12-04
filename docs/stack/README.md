@@ -1,51 +1,56 @@
-<!-- 日本語版: [README.ja.md](./README.ja.md) — 片方を直したら、同じコミットでもう片方も直してください -->
+<!-- 日本語版: [README.ja.md](./README.ja.md)。片方を直したら、同じコミットでもう片方も直してください -->
 
-# The stack handbook
+# Stack overrides
 
 *[日本語](./README.ja.md)*
 
-**This directory is what makes the hora skills stack-agnostic.** The skills installed under `.claude/skills/` own the order and the gates; everything specific to this boilerplate's technology stack — which repositories to fetch, what to fill in, what middleware exists, what an API operation produces — lives here, and the skills read it at run time.
+**The stack handbook ships in the origin packages, and this directory holds only where the project differs from them.** `@openreachtech/hora-skills-ort-renchan` and `@openreachtech/hora-skills-ort-furo` each carry their pages under `dist/stack/`. `hora-core resolve` reads those pages, this directory and `hora.stack.json`, and writes the result to `.hora/stack/resolved.json`, which every hora skill reads. A project that changes nothing keeps this file alone here.
 
-This is the same division of labor the kit already applies to the `@openreachtech/hora-skills-ort-*` packages: a hora skill states the kind of information it needs, and never bakes in the answer. For conventions and pass/fail criteria the answer comes from the equipped skills, matched by description. For the stack's structure the answer comes from this directory, found by its fixed place.
+**Anything left here wins over the package, silently.** A page copied from an older boilerplate keeps the old wording after the package fixes it, so delete every page that only repeats what the package says.
 
-**The place is the contract.** A hora skill looks for `docs/stack/README.md` at the project root. If it, or an entry it needs, is missing, the skill stops and asks — it never guesses at a stack.
+## A page placed here
 
-## The origin catalog
+**A file under `docs/stack/` replaces the package's page at the same path, file by file.** The page is replaced whole, never merged.
 
-**Every value the spec's repository layout section may write in its `Origin` column is a row here.** A row that is not in this table is not an origin, and `/hora-setup` stops on it.
+- `origins/<origin>.md`: where the origin's template comes from, what to fill in and place, what to read once it is there, and what the environment needs, including the `--worker-memory` figure for jest. It replaces the page of that origin only.
+- `middleware.md`: the default middleware and versions, and what may never be dropped.
+- `artifacts.md`: what each kind of API operation produces at each implementation layer.
 
-| Origin | Boilerplate | Role | How many |
-|---|---|---|---|
-| `renchan` | `openreachtech/renchan-boilerplate` | backend — the API and jobs, holds the DB | **exactly one.** One DB system = one repository |
-| `furo` | `openreachtech/furo-boilerplate-nuxt` | a Nuxt frontend — one group of screens | **zero or more.** One Nuxt app per repository, so repositories split along groups of screens |
+**`middleware.md` and `artifacts.md` replace the page of every origin at once**, because each origin package ships its own under the same path. Start from the package's page, such as `node_modules/@openreachtech/hora-skills-ort-renchan/dist/stack/middleware.md`, and edit the copy.
 
-- **A backend count of zero, or of two or more, is a stop-and-ask** — declaring a second DB system is an architectural decision, not a row to add
-- **Zero frontends is normal.** Some projects are only an API for a phone app
-- **One `renchan` repository holds several servers side by side** — an employee-facing GraphQL server, an admin GraphQL server, a REST API, a Worker — in separate folders of one repository. Servers that share a DB belong in one repository
+`pages` of each origin in `.hora/stack/resolved.json` names the file that won. A path under `docs/stack/` there means a page of this directory is in force.
 
-## What each origin document answers
+## A row of the origin table
 
-One file per origin, under [`origins/`](./origins/). Each answers, in this order:
+**A row of a table in this `README.md` whose first column heading is `Origin` overrides that origin's declaration, cell by cell.** `hora-core resolve` reads the first such table in this file and no other, and never reads `README.ja.md`. This guide holds no such table on purpose, so every origin comes from its package as declared.
 
-| Section | What it settles |
-|---|---|
-| **Where it comes from** | the repository URL, and how the version to fetch is chosen |
-| **What to fill in** | every placeholder the boilerplate ships — package values, environment values — and the value each takes |
-| **What to place** | files the boilerplate does not ship but the project needs, and where they go |
-| **What to read once it is there** | the checklist `/hora-setup` reads the real tree against, and records into `.hora/tree/` |
-| **What the environment needs** | what the row needs from the machine, each as a check that changes nothing and the command that provides it. Left out where the row needs nothing |
+- `Origin`: the origin name, such as `renchan` or `furo`.
+- `Role`: replaces the declared role when the cell names exactly one of `backend`, `frontend` or `fullstack`.
+- `Boilerplate`: replaces the template repository when the cell holds an `owner/repository` name, and keeps the declared tag range. A cell that starts with `none` removes the template, so `/hora-setup` adopts an existing repository for the row.
 
-## The rest of the handbook
+**A row whose name no installed package declares still makes an origin, with no template and no default protocol.** `/hora-setup` adopts an existing repository for it, so the spec's repository layout must give the row a `Directory`.
 
-| File | What it holds |
-|---|---|
-| [`origins/renchan.md`](./origins/renchan.md) | fetching and initializing the backend repository |
-| [`origins/furo.md`](./origins/furo.md) | fetching and initializing a frontend repository |
-| [`middleware.md`](./middleware.md) | the default middleware and versions, what may never be dropped, and the default API style |
-| [`artifacts.md`](./artifacts.md) | what each kind of API operation produces, at each implementation layer |
+## `hora.stack.json`
 
-## What this handbook is not
+**The file is optional.** Without it, every installed origin counts as selected, the layout is `multi-repo`, and the default protocol is the backend origin's. With renchan and furo installed, that gives `graphql@1`, so a project made from this boilerplate needs no file.
 
-- **It is not a copy of the boilerplates' conventions.** How a resolver is written, how a table is shaped, what a review fails on — all of that is the `@openreachtech/hora-skills-ort-*` packages' and the boilerplates' own trees'. This handbook holds only what follows from *choosing* these boilerplates: what exists, where it comes from, and what has to be filled in
-- **It is not read instead of the real tree.** `/hora-setup` still reads what was actually fetched, and the real tree beats anything written here
-- **It is not the kit's.** The hora skills never restate its contents. When this boilerplate's stack changes, this directory changes with it, and no skill needs an edit
+A project needs the file in three cases:
+
+- it installs more than one backend origin, because `resolve` stops and asks for the one to use
+- it selects fewer origins than it installs
+- the backend's default protocol is one some frontend does not consume, because `resolve` stops until the file names a `defaultProtocol` every frontend consumes
+
+The file sits at the root of this repository and holds all six keys. This one selects renchan as the backend and one furo frontend:
+
+```json
+{
+  "schemaVersion": 1,
+  "topology": "spa",
+  "backend": "renchan",
+  "frontends": ["furo"],
+  "defaultProtocol": "graphql@1",
+  "layout": "multi-repo"
+}
+```
+
+`resolve` stops on a missing key, on a name that is not an installed origin, and on a `defaultProtocol` the backend does not serve or a frontend does not consume. Every field is in hora-core's [`stack-formats.md`](https://github.com/openreachtech/hora-core/blob/main/docs/stack-formats.md), and the schema is `node_modules/@openreachtech/hora/docs/schemas/hora-stack.schema.json`.

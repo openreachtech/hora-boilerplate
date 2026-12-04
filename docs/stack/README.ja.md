@@ -1,51 +1,56 @@
-<!-- English: [README.md](./README.md) — 片方を直したら、同じコミットでもう片方も直してください -->
+<!-- English: [README.md](./README.md)。片方を直したら、同じコミットでもう片方も直してください -->
 
-# スタック・ハンドブック
+# スタックの上書き
 
 *[English](./README.md)*
 
-**このディレクトリが、hora スキル群を技術スタック非依存にしているものです。** `.claude/skills/` にインストールされるスキル群が持つのは順序と関所だけで、この boilerplate の技術スタックに固有のこと — どのリポジトリを取ってくるか、何を埋めるか、どんなミドルウェアがあるか、API 操作が何を生み出すか — はすべてここにあり、スキルは実行時にこれを読みます。
+**スタック・ハンドブックは origin パッケージが持ち、このディレクトリには案件がそれと違う点だけを置きます。** `@openreachtech/hora-skills-ort-renchan` と `@openreachtech/hora-skills-ort-furo` は、それぞれのページを `dist/stack/` に持っています。`hora-core resolve` はそのページ、このディレクトリ、`hora.stack.json` を読み、結果を `.hora/stack/resolved.json` に書きます。hora スキルはすべてこのファイルを読みます。何も変えない案件では、ここにはこのファイルだけが残ります。
 
-これは kit が `@openreachtech/hora-skills-ort-*` パッケージに対して既に適用している分担と同じ形です。hora スキルは「必要な情報の種類」を述べるだけで、答えを焼き込むことはありません。規約と合否基準の答えは装備されたスキルから description のマッチで得ます。スタックの構造の答えはこのディレクトリから、決められた場所で得ます。
+**ここに残したものは、何も言わずにパッケージより優先されます。** 古い boilerplate から写したページは、パッケージが直した後も古い文面のまま効き続けます。パッケージと同じことしか書いていないページは、すべて削除してください。
 
-**場所そのものが契約です。** hora スキルはプロジェクトルートの `docs/stack/README.md` を探します。これが無い、あるいは必要な項目が欠けているとき、スキルは止まって質問します — スタックを推測することはありません。
+## ここに置くページ
 
-## origin カタログ
+**`docs/stack/` の下のファイルは、パッケージの同じパスのページをファイル単位で置き換えます。** 置き換えはページ全体で、混ぜ合わせることはありません。
 
-**spec のリポジトリ構成セクションが `Origin` 列に書いてよい値は、この表の行がすべてです。** この表に無い行は origin ではなく、`/hora-setup` はそこで停止します。
+- `origins/<origin>.md`：その origin のテンプレートの出どころ、埋める値と置くファイル、届いた後に読むもの、環境に要るもの（jest の `--worker-memory` の値を含む）。置き換えるのはその origin のページだけです。
+- `middleware.md`：既定のミドルウェアとバージョン、外してはならないもの。
+- `artifacts.md`：API 操作の種類ごとに、実装の各層で何が生まれるか。
 
-| Origin | Boilerplate | 役割 | 個数 |
-|---|---|---|---|
-| `renchan` | `openreachtech/renchan-boilerplate` | backend — API とジョブ。DB を持つ | **必ず 1 つ。** 1 つの DB システム = 1 リポジトリ |
-| `furo` | `openreachtech/furo-boilerplate-nuxt` | Nuxt frontend — 画面のひとまとまり | **0 個以上。** 1 リポジトリに Nuxt アプリは 1 つなので、画面のグループごとにリポジトリが分かれる |
+**`middleware.md` と `artifacts.md` は、すべての origin のページを一度に置き換えます。** 各 origin パッケージが同じパスに自分のページを持つからです。`node_modules/@openreachtech/hora-skills-ort-renchan/dist/stack/middleware.md` のようなパッケージのページから写し、その写しを直してください。
 
-- **backend が 0 個、あるいは 2 個以上なら stop-and-ask** — 2 つめの DB システムの宣言は行を足す話ではなく、アーキテクチャ上の決定
-- **frontend が 0 個は正常。** スマホアプリ向けの API だけのプロジェクトもある
-- **1 つの `renchan` リポジトリは複数のサーバーを並べて持つ** — 従業員向け GraphQL サーバー、管理者向け GraphQL サーバー、REST API、Worker — が 1 リポジトリの別フォルダに同居する。DB を共有するサーバーは 1 つのリポジトリに属する
+`.hora/stack/resolved.json` の各 origin の `pages` が、採用されたファイルを示します。そこに `docs/stack/` の下のパスがあれば、このディレクトリのページが効いています。
 
-## 各 origin 文書が答えること
+## origin 表の行
 
-origin ごとに 1 ファイル、[`origins/`](./origins/) 配下。それぞれが次をこの順で確定します。
+**この `README.md` の中で、最初の列見出しが `Origin` の表の行は、その origin の宣言をセル単位で上書きします。** `hora-core resolve` が読むのはこのファイルで最初に現れるその表だけで、`README.ja.md` は読みません。このガイドはあえてその表を持たず、すべての origin がパッケージの宣言どおりに決まります。
 
-| セクション | 確定すること |
-|---|---|
-| **どこから来るか** | リポジトリ URL と、取得するバージョンの選び方 |
-| **何を埋めるか** | boilerplate が持ってくるすべてのプレースホルダー — パッケージの値、環境変数の値 — と、それぞれに入れる値 |
-| **何を置くか** | boilerplate は同梱していないがプロジェクトに必要なファイルと、その置き場所 |
-| **届いたら何を読むか** | `/hora-setup` が実物の木を読むときのチェックリスト。読んだ結果は `.hora/tree/` に記録される |
-| **環境に何が要るか** | その行がマシンに求めるもの。どれも、何も変えない確認と、それを満たすコマンドの組で書く。何も求めない行では省く |
+- `Origin`：`renchan` や `furo` のような origin 名。
+- `Role`：`backend`、`frontend`、`fullstack` のうちちょうど1つを書いたとき、宣言された役割を置き換えます。
+- `Boilerplate`：`owner/repository` 形式の名前を書いたとき、テンプレートのリポジトリを置き換え、宣言されたタグの範囲は残します。`none` で始まるセルはテンプレートを取り除き、`/hora-setup` はその行に既存のリポジトリを取り込みます。
 
-## ハンドブックの残り
+**インストールされたどのパッケージも宣言していない名前の行も origin になりますが、テンプレートも既定のプロトコルも持ちません。** `/hora-setup` はその行に既存のリポジトリを取り込むので、仕様書のリポジトリ構成でその行に `Directory` を書く必要があります。
 
-| ファイル | 内容 |
-|---|---|
-| [`origins/renchan.md`](./origins/renchan.md) | backend リポジトリの取得と初期化 |
-| [`origins/furo.md`](./origins/furo.md) | frontend リポジトリの取得と初期化 |
-| [`middleware.md`](./middleware.md) | 既定のミドルウェアとバージョン、落としてはいけないもの、API スタイルの既定 |
-| [`artifacts.md`](./artifacts.md) | API 操作の種別ごとに、各実装レイヤーで何が生み出されるか |
+## `hora.stack.json`
 
-## このハンドブックでないもの
+**このファイルは任意です。** 無ければ、インストールされた origin がすべて選ばれ、レイアウトは `multi-repo`、既定のプロトコルは backend の origin のものになります。renchan と furo がインストールされていれば `graphql@1` になるので、この boilerplate から作った案件にはファイルは要りません。
 
-- **boilerplate の規約のコピーではない。** resolver をどう書くか、テーブルをどう形作るか、レビューが何で落とすか — それらは `@openreachtech/hora-skills-ort-*` パッケージと boilerplate 自身の木のもの。このハンドブックが持つのは、この boilerplate 群を*選んだ*ことから従うものだけ: 何が存在し、どこから来て、何を埋めなければならないか
-- **実物の木の代わりに読むものではない。** `/hora-setup` は実際に取得されたものを読み、実物はここに書かれたどんなことよりも優先される
-- **kit のものではない。** hora スキルはこの内容を決して書き写さない。この boilerplate のスタックが変わるときはこのディレクトリが一緒に変わり、どのスキルにも編集は要らない
+ファイルが要るのは次の3つの場合です。
+
+- backend の origin を2つ以上インストールしている。`resolve` が止まり、どれを使うかを尋ねるため
+- インストールしたより少ない origin を選ぶ
+- backend の既定のプロトコルを消費しない frontend がある。すべての frontend が消費する `defaultProtocol` をファイルが書くまで `resolve` が止まるため
+
+ファイルはこのリポジトリのルートに置き、6つのキーをすべて持ちます。次の例は renchan を backend に、furo の frontend を1つ選びます。
+
+```json
+{
+  "schemaVersion": 1,
+  "topology": "spa",
+  "backend": "renchan",
+  "frontends": ["furo"],
+  "defaultProtocol": "graphql@1",
+  "layout": "multi-repo"
+}
+```
+
+`resolve` は、キーが欠けているとき、名前がインストールされた origin でないとき、`defaultProtocol` を backend が提供しない、または frontend が消費しないときに止まります。各フィールドは hora-core の [`stack-formats.ja.md`](https://github.com/openreachtech/hora-core/blob/main/docs/stack-formats.ja.md) に、スキーマは `node_modules/@openreachtech/hora/docs/schemas/hora-stack.schema.json` にあります。
