@@ -16,19 +16,19 @@
 - `middleware.md`: the default middleware and versions, and what may never be dropped.
 - `artifacts.md`: what each kind of API operation produces at each implementation layer.
 
-**`middleware.md` and `artifacts.md` replace the page of every origin at once**, because each origin package ships its own under the same path. Start from the package's page, such as `node_modules/@openreachtech/hora-skills-ort-renchan/dist/stack/middleware.md`, and edit the copy.
+**`middleware.md` and `artifacts.md` replace the page of every origin at once**, because each origin package ships its own under the same path. Start from the package's page, such as `node_modules/@openreachtech/hora-skills-ort-renchan/dist/stack/middleware.md`, and edit the copy. Its relative links point at pages beside it in the package, so fix them in the copy.
 
 `pages` of each origin in `.hora/stack/resolved.json` names the file that won. A path under `docs/stack/` there means a page of this directory is in force.
 
 ## A row of the origin table
 
-**A row of a table in this `README.md` whose first column heading is `Origin` overrides that origin's declaration, cell by cell.** `hora-core resolve` reads the first such table in this file and no other, and never reads `README.ja.md`. This guide holds no such table on purpose, so every origin comes from its package as declared.
+**A row of a table in this `README.md` whose first column heading is `Origin` overrides that origin's declaration, cell by cell.** `hora-core resolve` reads the first such table in this file and no other, and never reads `README.ja.md`. Every line of the table, the heading and the separator included, starts with `|`, and a line that does not is not read as part of it. This guide holds no such table on purpose, so every origin comes from its package as declared.
 
 - `Origin`: the origin name, such as `renchan` or `furo`.
 - `Role`: replaces the declared role when the cell names exactly one of `backend`, `frontend` or `fullstack`.
 - `Boilerplate`: replaces the template repository when the cell holds an `owner/repository` name, and keeps the declared tag range. A cell that starts with `none` removes the template, so `/hora-setup` adopts an existing repository for the row.
 
-**A row whose name no installed package declares still makes an origin, with no template and no default protocol.** `/hora-setup` adopts an existing repository for it, so the spec's repository layout must give the row a `Directory`.
+**A row whose name no installed package declares still makes an origin, with no template and no default protocol.** `/hora-setup` adopts an existing repository for it, so the spec's repository layout must give the row a `Directory`. It also needs `origins/<origin>.md` here, because `/hora-setup` stops on an origin that has no origin page.
 
 ## `hora.stack.json`
 

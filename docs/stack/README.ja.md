@@ -16,19 +16,19 @@
 - `middleware.md`：既定のミドルウェアとバージョン、外してはならないもの。
 - `artifacts.md`：API 操作の種類ごとに、実装の各層で何が生まれるか。
 
-**`middleware.md` と `artifacts.md` は、すべての origin のページを一度に置き換えます。** 各 origin パッケージが同じパスに自分のページを持つからです。`node_modules/@openreachtech/hora-skills-ort-renchan/dist/stack/middleware.md` のようなパッケージのページから写し、その写しを直してください。
+**`middleware.md` と `artifacts.md` は、すべての origin のページを一度に置き換えます。** 各 origin パッケージが同じパスに自分のページを持つからです。`node_modules/@openreachtech/hora-skills-ort-renchan/dist/stack/middleware.md` のようなパッケージのページから写し、その写しを直してください。写しの相対リンクはパッケージ内で隣にあったページを指すので、写しの中で直してください。
 
 `.hora/stack/resolved.json` の各 origin の `pages` が、採用されたファイルを示します。そこに `docs/stack/` の下のパスがあれば、このディレクトリのページが効いています。
 
 ## origin 表の行
 
-**この `README.md` の中で、最初の列見出しが `Origin` の表の行は、その origin の宣言をセル単位で上書きします。** `hora-core resolve` が読むのはこのファイルで最初に現れるその表だけで、`README.ja.md` は読みません。このガイドはあえてその表を持たず、すべての origin がパッケージの宣言どおりに決まります。
+**この `README.md` の中で、最初の列見出しが `Origin` の表の行は、その origin の宣言をセル単位で上書きします。** `hora-core resolve` が読むのはこのファイルで最初に現れるその表だけで、`README.ja.md` は読みません。表のどの行も、見出しと区切りの行を含めて `|` で始めてください。`|` で始まらない行は表の一部として読まれません。このガイドはあえてその表を持たず、すべての origin がパッケージの宣言どおりに決まります。
 
 - `Origin`：`renchan` や `furo` のような origin 名。
 - `Role`：`backend`、`frontend`、`fullstack` のうちちょうど1つを書いたとき、宣言された役割を置き換えます。
 - `Boilerplate`：`owner/repository` 形式の名前を書いたとき、テンプレートのリポジトリを置き換え、宣言されたタグの範囲は残します。`none` で始まるセルはテンプレートを取り除き、`/hora-setup` はその行に既存のリポジトリを取り込みます。
 
-**インストールされたどのパッケージも宣言していない名前の行も origin になりますが、テンプレートも既定のプロトコルも持ちません。** `/hora-setup` はその行に既存のリポジトリを取り込むので、仕様書のリポジトリ構成でその行に `Directory` を書く必要があります。
+**インストールされたどのパッケージも宣言していない名前の行も origin になりますが、テンプレートも既定のプロトコルも持ちません。** `/hora-setup` はその行に既存のリポジトリを取り込むので、仕様書のリポジトリ構成でその行に `Directory` を書く必要があります。ここに `origins/<origin>.md` も必要です。origin のページがない origin では `/hora-setup` が止まるからです。
 
 ## `hora.stack.json`
 
