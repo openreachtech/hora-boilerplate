@@ -1,6 +1,7 @@
 #!/bin/sh
 #
-# Equip every Hora Kit package installed here into .claude/, then this repository's own skill.
+# Equip every Hora Kit package installed here into .claude/, then the project's own skills, then
+# resolve the stack the installed packages declare into .hora/stack/resolved.json.
 #
 # Run by `npm run hora:init`, which `postinstall` calls, so npm puts node_modules/.bin on PATH
 # and the working directory is the repository root.
@@ -19,6 +20,11 @@
 # definition). A wing may extend a skill another add-on installs, so it waits until every
 # skill is in place. Only an add-on's installer takes `--only`; the skills libraries install
 # skills alone.
+#
+# The resolve step runs last, because it checks every installer's record and warns about a skill
+# under kit/skills/ that shadows a shipped one. Every hora skill runs it again at its start, so here
+# it only moves a failed check from the first skill to install time. It runs only when the
+# installed hora-core has the command, which `hora-core help` lists.
 #
 # Run in the boilerplate itself, it equips nothing. That is told by the name of the directory,
 # which is the one thing a repository made from the boilerplate never has: it is named for its
@@ -67,3 +73,7 @@ for dir in "$scope"/hora-addon-*; do
 done
 
 node kit/scripts/equip-own-skills.mjs
+
+if hora-core help | grep -q '^  resolve '; then
+  hora-core resolve
+fi
