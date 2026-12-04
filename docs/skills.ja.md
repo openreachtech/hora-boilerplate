@@ -66,7 +66,7 @@ Claude Code がスキルを見つけるのは、セッション自身の `.claud
 "postinstall": "npm run hora:init"
 ```
 
-`scripts/hora-init.sh` は、まず `hora-core install` を走らせ、次に `node_modules/` の下で見つけたすべての `@openreachtech/hora-skills-*` について `<パッケージ名> install` を走らせます。そのあと、すべての `@openreachtech/hora-addon-*` を2段で装備します。各 add-on の `install --only skills` を先に、次に各 add-on の `install --only wings` です。最後に、このリポジトリ自身の skill を置きます。**add-on の wing は、すべての skill が揃うまで待ちます。** wing が、ほかの add-on の入れる skill を広げることがあるからです。**パッケージは列挙せず、名前で見つけます。** なので、devDependencies にパッケージを足せば、次の `npm install` で装備され、ほかに書き換えるものはありません。コマンドの名前がパッケージ名と違うパッケージがあれば、装備しないまま素通りさせずに、そこで止まります。
+`scripts/hora-init.sh` は、まず `hora-core install` を走らせ、次に `node_modules/` の下で見つけたすべての `@openreachtech/hora-skills-*` について `<パッケージ名> install` を走らせます。そのあと、すべての `@openreachtech/hora-addon-*` を2段で装備します。各 add-on の `install --only skills` を先に、次に各 add-on の `install --only wings` です。次に `kit/skills/` の skill を置き、`hora-core resolve` で終えます。**add-on の wing は、すべての skill が揃うまで待ちます。** wing が、ほかの add-on の入れる skill を広げることがあるからです。**パッケージは列挙せず、名前で見つけます。** なので、devDependencies にパッケージを足せば、次の `npm install` で装備され、ほかに書き換えるものはありません。コマンドの名前がパッケージ名と違うパッケージがあれば、装備しないまま素通りさせずに、そこで止まります。
 
 ```
 node_modules/@openreachtech/hora/dist/agents/<agent>.md   ─>  .claude/agents/<agent>.md
@@ -82,7 +82,7 @@ node_modules/@openreachtech/hora-skills-ort-support/dist/skills/<skill>/  ─>  
 - **`npm install` だけで足ります。** 引数なしの `npm install` はフックを再実行するので、更新されたパッケージも追随します。コマンドラインでパッケージを名指しした場合は再実行されないため、そのときは `npm run hora:init` で配り直します
 - **各コマンドは再実行可能です。** 自分の前回の実行が入れたもの（`hora-core` は `.hora/equip-core.json`、4つのスキルパッケージはそれぞれ `.hora/<パッケージ名>.json` に記録）と、自分が配る名前を持つものを先に削除してから、新しくコピーします。パッケージが改名・削除したスキルは残留せず、このリポジトリが自分で書いたスキルには触れません
 - **リポジトリの clone を待ちません。** 4つのパッケージはいずれもこのリポジトリ自身の devDependencies なので、ここで `npm install` が済んでいれば使えます
-- **コピーは gitignore 済みで、ルートの lint からも除外されています。** どちらも `.claude/agents/` と `.claude/skills/` の全体を無視する形で、名前パターンは使いません（理由は後述）。名指しで戻すものは1つもありません。このリポジトリが自分で書く唯一の skill は `kit/skills/` にあり、フックがそのコピーを他と同じようにここへ配置するからです。生成物であって、ここで書いたものではありません
+- **コピーは gitignore 済みで、ルートの lint からも除外されています。** どちらも `.claude/agents/` と `.claude/skills/` の全体を無視する形で、名前パターンは使いません（理由は後述）。名指しで戻すものは1つもありません。案件が自分で書く skill は `kit/skills/` に置き、フックがそのコピーを他と同じようにここへ配置するからです。生成物であって、ここで書いたものではありません
 
 配置されるのはこの4つで、もう1つは置かれた場所のまま読まれます。 **`@openreachtech/hora-ecosystem`** — 同じくこのリポジトリの devDependency で、関所5が「新しく書く前に」確認する社内パッケージのカタログです。どこにも配置されず、`node_modules/` の中でそのまま読まれます。レイアウトはパッケージ自身が自由に変えるものです（[`checkpoints.md`](https://github.com/openreachtech/hora-core/blob/main/kit/skills/hora-build/references/checkpoints.md) の関所5）。
 
