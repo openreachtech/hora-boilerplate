@@ -53,32 +53,33 @@ id_ed25519
 # and committing it hands everyone else a set of allowances they never granted.
 /.claude/settings.local.json
 
-#### the kit equipped by postinstall, from @openreachtech/hora and the four
-#### @openreachtech/hora-skills-ort-* packages (regenerated, not authored here)
+#### the kit equipped by postinstall, from @openreachtech/hora and every
+#### @openreachtech/hora-skills-* package (regenerated, not authored here)
 #
 # Ignore the contents of both payload directories rather than matching on a
 # name. What the packages distribute changes with every release, so a pattern
 # written against today's names goes stale without saying so — and a denylist
 # that stops matching says nothing when it stops: every equipped entry would
 # simply start being committed here. Ignoring whole cannot fail that way.
-# Nothing has to be named back in: the one skill this repository authors is
-# kept at kit/skills/, and the hook places a copy of it here like any other —
-# so everything under .claude/ is generated, whoever wrote it.
+# Nothing has to be named back in. A skill the project writes itself is kept
+# at kit/skills/, and the hook places a copy of it here like any other, so
+# everything under .claude/ is generated, whoever wrote it.
 /.claude/agents/*
 /.claude/skills/*
 
-# What the installers write under .hora/, regenerated on every install: each
-# package's record of what it placed, named after the package that writes it,
-# and each add-on's wings and definition. Matched by pattern, since
-# scripts/hora-init.sh equips whatever hora-skills-* and hora-addon-* packages
-# are installed. These are the only entries under .hora/ that are ignored:
-# everything else there is the run's own record, and `git log .hora/` is the
-# history of what ran.
+# What the installers and `hora-core resolve` write under .hora/, regenerated
+# on every install: each package's record of what it placed, named after the
+# package that writes it, each add-on's wings and definition, and the resolved
+# stack. Matched by pattern, since scripts/hora-init.sh equips whatever
+# hora-skills-* and hora-addon-* packages are installed. These are the only
+# entries under .hora/ that are ignored. Everything else there is the run's
+# own record, and `git log .hora/` is the history of what ran.
 /.hora/equip-core.json
 /.hora/hora-skills-*.json
 /.hora/hora-addon-*.json
 /.hora/wings/
 /.hora/addons/
+/.hora/stack/
 
 #### for Windows
 Thumbs.db
