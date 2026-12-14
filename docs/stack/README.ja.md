@@ -59,17 +59,7 @@
 
 **renchan と furo の代わりに Django の backend と Next.js の frontend を使う案件は、2つの origin パックを入れ替えます。** 必要なのは、スタックのページを持つ最初のリリースである `@openreachtech/hora-skills-ort-django` 0.1.1 以降と、`@openreachtech/hora-skills-ort-nextjs` 0.1.0 以降です。どちらも `horaKit` に `>=1.1.0 <2.0.0` を宣言し、`action-call@1` と `rest@1` を提供または消費し、既定は `action-call@1` です。
 
-古いパックのコマンドが残っているうちにそのスキルを取り除き、パッケージを入れ替えてから、新しいパックを配備します。
-
-```sh
-npx --no hora-skills-ort-renchan uninstall
-npx --no hora-skills-ort-furo uninstall
-npm uninstall @openreachtech/hora-skills-ort-renchan @openreachtech/hora-skills-ort-furo
-npm install --save-dev @openreachtech/hora-skills-ort-django@^0.1.1 @openreachtech/hora-skills-ort-nextjs@^0.1.0
-npm run hora:init
-```
-
-`hora:init` はパックを名前で見つけるので、スクリプトは直さなくて済みます。そのうえで、ルートに次の `hora.stack.json` を置きます。
+**何かをインストールしたり resolve したりする前に、まず `hora.stack.json` を書きます。** renchan や furo を挙げたままのファイルは、そのパックを外した時点で `resolve` を `renchan is not an installed origin` で止めます。ルートに次のファイルを置き、既にあるファイルは置き換えてください。
 
 ```json
 {
@@ -82,4 +72,16 @@ npm run hora:init
 }
 ```
 
-**この2つの origin だけがインストールされていれば、ファイルが無くても `resolve` は同じスタックを選びます。** Django の既定のプロトコルを Next.js が消費するからです。ファイルは、後で別の origin パックを入れたときにもその選択を保ちます。書いたら `npm run hora:init` をもう一度実行し、`.hora/stack/resolved.json` が backend に `django`、frontend に `nextjs` を挙げていることを確かめてください。
+そのうえで、古いパックのコマンドが残っているうちにそのスキルを取り除き、パッケージを入れ替えてから、新しいパックを配備します。
+
+```sh
+npx --no hora-skills-ort-renchan uninstall
+npx --no hora-skills-ort-furo uninstall
+npm uninstall @openreachtech/hora-skills-ort-renchan @openreachtech/hora-skills-ort-furo
+npm install --save-dev @openreachtech/hora-skills-ort-django@^0.1.1 @openreachtech/hora-skills-ort-nextjs@^0.1.0
+npm run hora:init
+```
+
+**パッケージを名指しするコマンドは `postinstall` を走らせません。** そのため最後の行まで何も resolve されず、その時点ではファイルとパックが一致しています。`hora:init` はパックを名前で見つけるので、スクリプトは直さなくて済みます。`.hora/stack/resolved.json` が backend に `django`、frontend に `nextjs` を挙げていることを確かめてください。
+
+**この2つの origin だけがインストールされていれば、ファイルが無くても `resolve` は同じスタックを選びます。** Django の既定のプロトコルを Next.js が消費するからです。ファイルは、後で別の origin パックを入れたときにもその選択を保ち、以前の設定が残したファイルを置き換えます。
