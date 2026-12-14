@@ -4,7 +4,7 @@
 
 *[日本語](./skills.ja.md)*
 
-Hora Kit holds the order and the gates. **Every procedure, and every pass/fail criterion, comes from somewhere else** — the four skill packages: [`hora-skills-ort-core`](https://github.com/openreachtech/hora-skills-ort-core), [`hora-skills-ort-renchan`](https://github.com/openreachtech/hora-skills-ort-renchan), [`hora-skills-ort-furo`](https://github.com/openreachtech/hora-skills-ort-furo) and [`hora-skills-ort-support`](https://github.com/openreachtech/hora-skills-ort-support), one per domain.
+Hora Kit holds the order and the gates. **Every procedure, and every pass/fail criterion, comes from somewhere else** — the skill packages: the four `hora-skills-ort-*` packages, one per domain ([`hora-skills-ort-core`](https://github.com/openreachtech/hora-skills-ort-core), [`hora-skills-ort-renchan`](https://github.com/openreachtech/hora-skills-ort-renchan), [`hora-skills-ort-furo`](https://github.com/openreachtech/hora-skills-ort-furo) and [`hora-skills-ort-support`](https://github.com/openreachtech/hora-skills-ort-support)), and the protocol pack [`hora-skills-protocols`](https://github.com/openreachtech/hora-skills-protocols), which `-ort-renchan` and `-ort-furo` list as a peer.
 
 This document is about that boundary: why it exists, how the skills reach the session, how they are referred to, and what happens when one is missing.
 
@@ -75,83 +75,23 @@ node_modules/@openreachtech/hora-skills-ort-core/dist/skills/<skill>/     ─>  
 node_modules/@openreachtech/hora-skills-ort-renchan/dist/skills/<skill>/  ─>  .claude/skills/<skill>/
 node_modules/@openreachtech/hora-skills-ort-furo/dist/skills/<skill>/     ─>  .claude/skills/<skill>/
 node_modules/@openreachtech/hora-skills-ort-support/dist/skills/<skill>/  ─>  .claude/skills/<skill>/
+node_modules/@openreachtech/hora-skills-protocols/dist/skills/<skill>/    ─>  .claude/skills/<skill>/
                           straight copy, no renaming, no rewriting
 ```
 
-- Four packages, two payloads, one destination. `@openreachtech/hora` carries the hora skills and the agents — `/hora` itself is one of them — and the four `hora-skills-ort-*` packages carry the procedures they delegate to, one package per domain. They land side by side in one flat `.claude/skills/`, which is what the `hoc-`/`hor-`/`hof-`/`hos-` prefix is for
+- Six packages, two payloads, one destination. `@openreachtech/hora` carries the hora skills and the agents — `/hora` itself is one of them — the four `hora-skills-ort-*` packages carry the procedures they delegate to, one package per domain, and `hora-skills-protocols` carries the skills of the protocols a backend and a frontend agree on. They land side by side in one flat `.claude/skills/`, which is what the `hoc-`/`hor-`/`hof-`/`hos-`/`hopr-` prefix is for
 - **`npm install` alone is enough**, and a plain `npm install` with no arguments re-runs the hook, so an updated package follows along. Naming a package on the command line does not, so `npm run hora:init` re-equips on demand
-- **Each command is repeatable.** It removes what its own previous run installed — recorded in `.hora/equip-core.json` for `hora-core`, and in `.hora/<package name>.json` for each of the four skill packages — along with anything named after an entry it distributes, before copying fresh. A skill a package renamed or dropped does not linger as a match candidate, and a skill your own repository authored is left alone
-- **It does not wait for any repository to be cloned.** All four packages are this repository's own devDependencies, so they are ready as soon as `npm install` has run here
-- **The copies are gitignored, and excluded from the root lint.** Both do it by ignoring the whole of `.claude/agents/` and `.claude/skills/` rather than by a name pattern, for the reason below, and neither names anything back in. A skill the project writes itself is kept at `kit/skills/`, and the hook places a copy of it here like any other. They are regenerated, not authored here
+- **Each command is repeatable.** It removes what its own previous run installed — recorded in `.hora/equip-core.json` for `hora-core`, and in `.hora/<package name>.json` for each skill package — along with anything named after an entry it distributes, before copying fresh. A skill a package renamed or dropped does not linger as a match candidate. A skill of your own under `.claude/skills/` is removed too when it carries the name of one a package distributes, which is why a project's own skills are kept at `kit/skills/` and placed last (below)
+- **It does not wait for any repository to be cloned.** The four `hora-skills-ort-*` packages are this repository's own devDependencies, and npm installs `hora-skills-protocols` beside them as their peer, so all of them are ready as soon as `npm install` has run here
+- **The copies are gitignored, and excluded from the root lint.** Both do it by ignoring the whole of `.claude/agents/` and `.claude/skills/` rather than by a name pattern, for the reason [`skill-matching.md`](./skill-matching.md#the-prefix-is-the-one-part-of-a-name-worth-reading) gives, and neither names anything back in. A skill the project writes itself is kept at `kit/skills/`, and the hook places a copy of it here like any other. They are regenerated, not authored here
 
-Those four are equipped. One more package is read where it lies: **`@openreachtech/hora-ecosystem`** — also a devDependency here — the catalog of in-house packages that checkpoint 5 checks before anything is written new. It is never equipped anywhere: it is read in place under `node_modules/`, and its layout is its own to change ([`checkpoints.md`](https://github.com/openreachtech/hora-core/blob/main/kit/skills/hora-build/references/checkpoints.md), checkpoint 5).
+Those are equipped. One more package is read where it lies: **`@openreachtech/hora-ecosystem`** — also a devDependency here — the catalog of in-house packages that checkpoint 5 checks before anything is written new. It is never equipped anywhere: it is read in place under `node_modules/`, and its layout is its own to change ([`checkpoints.md`](https://github.com/openreachtech/hora-core/blob/main/kit/skills/hora-build/references/checkpoints.md), checkpoint 5).
 
 ---
 
 ## No hora file names one of these skills
 
-Not [`checkpoints.md`](https://github.com/openreachtech/hora-core/blob/main/kit/skills/hora-build/references/checkpoints.md), not [`stages.md`](https://github.com/openreachtech/hora-core/blob/main/kit/skills/hora-spec/references/stages.md), not an agent definition, not this page. **A skill's name belongs to the package, which is free to change it** — and a written-down name is the one kind of copy that fails silently.
-
-```
-the package renames a skill
-       │
-       ▼
-Hora Kit    "delegate to <the name it used to have>"
-       ↑
-  matches nothing. The gate runs without its convention,
-  and reports that it passed
-```
-
-**A stale procedure at least disagrees with the real thing the moment somebody reads both. A stale name disagrees with nothing.** It simply stops resolving — and every mechanism Hora Kit has for reporting a missing skill then turns a skipped convention into a one-line footnote under a passing run. That is the worst possible place for a failure to be quiet.
-
-So the match is made at run time, against what is actually equipped:
-
-| | |
-|---|---|
-| **a hora file** | **states the work** — "the CSS conventions this project uses", "how a background job is written" |
-| **an equipped skill** | **states what it covers**, in its own `description:`, which the package updates along with the skill |
-| **the main session** | **matches the two, and records what it picked** |
-
-`checkpoints.md` and `stages.md` are still the authorities — on **what work each gate delegates**, never on which skill covers it.
-
-### The match is the main session's, and it gets recorded
-
-The main session is handed the equipped skills' descriptions as part of its own context, so it is the one place where the match can be made *and written down*. It records what it picked:
-
-```markdown
-- [x] 15. UI  <!-- skills: <every name matched>; digests: <package version> -->
-                                                       ← .hora/tasks/<version>/<feature-id>.md
-| review | <the names matched> | 2 findings |           ← .hora/acceptance/<version>/...
-```
-
-**An agent never picks its own.** It would pick differently on a rerun, and nothing downstream could say which set the first run actually used. Recording the choice is also what makes a package rename visible: last run matched five skills for a checkpoint, this one matched four.
-
-### What reaches the agent is a digest, not the skill
-
-**A matched skill runs to thousands of lines, and it stays resident for every turn the agent reading it takes.** A checkpoint's cost is close to that resident size multiplied by its turn count, so what `/hora-build` hands an implementer is `.hora/digests/<skill-name>.md` — the same conventions in short form, written by [`hora-digester`](https://github.com/openreachtech/hora-core/blob/main/kit/agents/hora-digester.md) the first time a matched skill has no digest at the installed package version. That is also why the record above names the version the digests came from, beside the names themselves.
-
-**A digest is a copy, and it is the one copy the rule this page opens with admits.** What makes a copy dangerous is that it goes stale in silence. A digest carries the package version it was derived from in its own header, so it is read only while that version is installed — and a package update leaves every digest to be rewritten before any of them is read again. It reduces what an agent holds resident, and it decides nothing.
-
-**When the two disagree, the skill's own text is what settles it.** A digest names the file it came from, and the agent opens that file the moment a question stays open — where the digest is thin, where it points there, or where the work is not obviously the thing it describes. So a convention a digest states too briefly costs one read; it is not a convention lost.
-
-**Nothing whose skill *is* the criteria is read this way.** The security audit at checkpoint 8 and the acceptance review invoke their skills whole, because an agent writing code has a moment where the short form announces its own gap and an audit does not: the missing check is the one nobody thinks to ask about. **A summarized check list is a shorter check list, and it reports a pass.** ([`structure.md`](https://github.com/openreachtech/hora-core/blob/main/kit/skills/hora/references/structure.md), "How the match is made")
-
-### The prefix is the one part of a name worth reading
-
-| Prefix | Domain | Applies to |
-|---|---|---|
-| `hor-` | `backend` | the backend repository |
-| `hof-` | `frontend` | a frontend repository |
-| `hoc-` | `core` | either |
-| `hos-` | `support` | neither surface — the work that surrounds the code |
-
-Each domain is a package of its own — `hora-skills-ort-core`, `hora-skills-ort-renchan`, `hora-skills-ort-furo`, `hora-skills-ort-support` — so **a repository selects domains by selecting packages.** A project with no frontend leaves `-ort-furo` out of its devDependencies and out of `hora:init`; there is no option to pass and nothing to declare in package.json. Each package installs only its own payload and removes only what its own record names, so leaving one out later takes its skills with it and touches none of the others.
-
-**`hoc-` is the `core` domain, not the `hora-core` command.** Both names are in play here and they name different things: `hora-core` installs `@openreachtech/hora`, which distributes no `hoc-` skill at all — every `hoc-` skill comes from `hora-skills-ort-core`.
-
-So which surface a skill serves is visible before anything else. **Everything after the prefix is a label, not a classification** — one skill covers operation clients in the frontend app and another covers SDL for the backend server, and their names differ by no more than a word. **The description is the only thing that says which is which**, and matching on what a name sounds like is how the wrong one gets invoked.
-
-This is also why the exclusion lists above are allowlists rather than `hor-*`/`hof-*`/`hoc-*` patterns: a denylist that stops matching says nothing when it stops.
+**A skill's name belongs to the package, which is free to change it**, so no hora file writes one down. A gate states the work, an equipped skill states what it covers in its own `description:`, and the main session matches the two at run time and records what it picked. How the match is made, what reaches an agent, and why the prefix is the one part of a name worth reading are in [`skill-matching.md`](./skill-matching.md).
 
 ---
 
@@ -250,6 +190,7 @@ Matching against descriptions removes the rename problem, not the *dropped* one.
 | | |
 |---|---|
 | the authoritative statement of what work each checkpoint delegates | [`checkpoints.md`](https://github.com/openreachtech/hora-core/blob/main/kit/skills/hora-build/references/checkpoints.md) |
+| how a gate reaches a skill without naming it | [`skill-matching.md`](./skill-matching.md) |
 | the boundary, stated as a rule | [`structure.md`](https://github.com/openreachtech/hora-core/blob/main/kit/skills/hora/references/structure.md), "The division of labor" and "No hora file ever names one of those skills" |
 | why the design is shaped this way | [`architecture.md`](./architecture.md) |
 | what each command does | [`commands.md`](https://github.com/openreachtech/hora-core/blob/main/docs/commands.md) in `hora-core` |
