@@ -81,6 +81,8 @@ npm install
 
 **どちらの経路でも、`/hora` の前に新しいリポジトリで `npm install` を実行してください。実行しなければ、走らせる `/hora` がそもそも存在しません。** このリポジトリは自前の skill も agent も持ちません。`/hora` とそれが指揮する5つの skill は [`@openreachtech/hora`](https://github.com/openreachtech/hora-core) から、それらが委譲する手順は4つのスキルパッケージ [`-ort-core`](https://github.com/openreachtech/hora-skills-ort-core)・[`-ort-renchan`](https://github.com/openreachtech/hora-skills-ort-renchan)・[`-ort-furo`](https://github.com/openreachtech/hora-skills-ort-furo)・[`-ort-support`](https://github.com/openreachtech/hora-skills-ort-support) から来て、`postinstall` フックがそのすべてを `.claude/` に配置し、続けて `hora-core resolve` を実行します。これは、それらのパッケージが宣言するスタックを `.hora/stack/resolved.json` に書き出します。clone 直後の `.claude/` は、それが走るまで空です。
 
+**新しいリポジトリを npm workspace に入れないでください。** workspace の install はスキルパッケージをこのリポジトリの `node_modules/` の外へ巻き上げ、`hora:init` はそこにあるものを装備しないので、`hora-core resolve` が止まります。理由は [`docs/skills.ja.md`](./docs/skills.ja.md#スキルがセッションに届くまで) にあります。
+
 3つ目のパッケージ `@openreachtech/hora-ecosystem` は、関所5が「新しく書く前に」確認するカタログです。どこにも配置されず、npm が置いた場所で読まれます。
 
 ### 2. 仕様書を書く
