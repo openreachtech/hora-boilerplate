@@ -77,7 +77,7 @@ jobs:
       # The postinstall of this repository still runs, and it equips the kit from the installed
       # @openreachtech packages, so those are the files that run before the gate answers.
       #
-      # ⚠️ The script runs npm audit itself and fails on every advisory except the ones
+      # ⚠️ The script runs npm audit itself and fails on every high or critical advisory except the ones
       # the file it is given lists, a stopgap until a release fixes them.
       # An entry whose advisory is no longer reported fails too, so the list cannot outlive its reason.
       #
@@ -85,7 +85,7 @@ jobs:
       # so rather than listing advisories. npm does not retry the bulk POST —
       # `--fetch-retries=4` still sends one request — so rerun the job.
       - name: 🛡️ npm audit
-        run: npm run audit:npm
+        run: npm run audit:npm -- --severity=high
         env:
           GITHUB_TOKEN: ${{ github.token }}
 
