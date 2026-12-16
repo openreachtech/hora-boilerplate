@@ -54,3 +54,34 @@ The file sits at the root of this repository and holds all six keys. This one se
 ```
 
 `resolve` stops on a missing key, on a name that is not an installed origin, and on a `defaultProtocol` the backend does not serve or a frontend does not consume. Every field is in hora-core's [`stack-formats.md`](https://github.com/openreachtech/hora-core/blob/main/docs/stack-formats.md), and the schema is `node_modules/@openreachtech/hora/docs/schemas/hora-stack.schema.json`.
+
+## Taking the Django and Next.js packs
+
+**A project can take the Django backend and the Next.js frontend in place of renchan and furo by swapping the two origin packs.** This needs `@openreachtech/hora-skills-ort-django` 0.1.1 or later, the first release that ships its stack pages, and `@openreachtech/hora-skills-ort-nextjs` 0.1.0 or later. Both declare `horaKit` `>=1.1.0 <2.0.0`, and both serve or consume `action-call@1` and `rest@1`, with `action-call@1` as the default.
+
+**Write `hora.stack.json` first, before anything installs or resolves.** A file that still names renchan or furo stops `resolve` with `renchan is not an installed origin` the moment those packs are gone. Put this one at the root, replacing any file already there:
+
+```json
+{
+  "schemaVersion": 1,
+  "topology": "spa",
+  "backend": "django",
+  "frontends": ["nextjs"],
+  "defaultProtocol": "action-call@1",
+  "layout": "multi-repo"
+}
+```
+
+Then remove the skills the old packs placed while their commands still exist, swap the packages, and equip the new ones:
+
+```sh
+npx --no hora-skills-ort-renchan uninstall
+npx --no hora-skills-ort-furo uninstall
+npm uninstall @openreachtech/hora-skills-ort-renchan @openreachtech/hora-skills-ort-furo
+npm install --save-dev @openreachtech/hora-skills-ort-django@^0.1.1 @openreachtech/hora-skills-ort-nextjs@^0.1.0
+npm run hora:init
+```
+
+**A command that names packages does not run `postinstall`**, so nothing resolves until the last line, by which point the file and the packs agree. `hora:init` finds the packs by name, so the script needs no edit. Check that `.hora/stack/resolved.json` then names `django` as the backend and `nextjs` as the frontend.
+
+**With only these two origins installed, `resolve` would pick the same stack without the file**, because Django's default protocol is one Next.js consumes. The file keeps that choice in place when another origin pack is installed later, and replaces one an earlier setup left behind.
