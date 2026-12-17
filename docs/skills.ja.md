@@ -4,7 +4,7 @@
 
 *[English](./skills.md)*
 
-Hora Kit が持っているのは順序と関所です。**手順と合否基準はすべて別の場所** — ドメインごとに分かれた4つのスキルパッケージ [`hora-skills-ort-core`](https://github.com/openreachtech/hora-skills-ort-core)・[`hora-skills-ort-renchan`](https://github.com/openreachtech/hora-skills-ort-renchan)・[`hora-skills-ort-furo`](https://github.com/openreachtech/hora-skills-ort-furo)・[`hora-skills-ort-support`](https://github.com/openreachtech/hora-skills-ort-support) にあります。
+Hora Kit が持っているのは順序と関所です。**手順と合否基準はすべて別の場所** — スキルパッケージにあります。ドメインごとに分かれた4つの `hora-skills-ort-*` パッケージ（[`hora-skills-ort-core`](https://github.com/openreachtech/hora-skills-ort-core)・[`hora-skills-ort-renchan`](https://github.com/openreachtech/hora-skills-ort-renchan)・[`hora-skills-ort-furo`](https://github.com/openreachtech/hora-skills-ort-furo)・[`hora-skills-ort-support`](https://github.com/openreachtech/hora-skills-ort-support)）と、`-ort-renchan` と `-ort-furo` が peer に挙げるプロトコルパック [`hora-skills-protocols`](https://github.com/openreachtech/hora-skills-protocols) です。
 
 このドキュメントはその境界の話です。なぜ在るのか、スキルはどうやってセッションに届くのか、どう参照するのか、無かったときどうなるのか。
 
@@ -75,83 +75,24 @@ node_modules/@openreachtech/hora-skills-ort-core/dist/skills/<skill>/     ─>  
 node_modules/@openreachtech/hora-skills-ort-renchan/dist/skills/<skill>/  ─>  .claude/skills/<skill>/
 node_modules/@openreachtech/hora-skills-ort-furo/dist/skills/<skill>/     ─>  .claude/skills/<skill>/
 node_modules/@openreachtech/hora-skills-ort-support/dist/skills/<skill>/  ─>  .claude/skills/<skill>/
+node_modules/@openreachtech/hora-skills-protocols/dist/skills/<skill>/    ─>  .claude/skills/<skill>/
                           そのままコピー。改名も書き換えもしない
 ```
 
-- パッケージ4つ、ペイロード2種、行き先は1つ。 `@openreachtech/hora` が hora の skill と agent を運び（`/hora` 自身もその1つです）、4つの `hora-skills-ort-*` パッケージがそれらの委譲先である手順を、ドメインごとに1パッケージずつ運びます。いずれも平坦な1つの `.claude/skills/` に並んで着地します。`hoc-`/`hor-`/`hof-`/`hos-` の接頭辞はそのためにあります
+- パッケージ6つ、ペイロード2種、行き先は1つ。 `@openreachtech/hora` が hora の skill と agent を運び（`/hora` 自身もその1つです）、4つの `hora-skills-ort-*` パッケージがそれらの委譲先である手順を、ドメインごとに1パッケージずつ運び、`hora-skills-protocols` がバックエンドとフロントエンドの間で取り決めるプロトコルのスキルを運びます。いずれも平坦な1つの `.claude/skills/` に並んで着地します。`hoc-`/`hor-`/`hof-`/`hos-`/`hopr-` の接頭辞はそのためにあります
 - **`npm install` だけで足ります。** 引数なしの `npm install` はフックを再実行するので、更新されたパッケージも追随します。コマンドラインでパッケージを名指しした場合は再実行されないため、そのときは `npm run hora:init` で配り直します
-- **各コマンドは再実行可能です。** 自分の前回の実行が入れたもの（`hora-core` は `.hora/equip-core.json`、4つのスキルパッケージはそれぞれ `.hora/<パッケージ名>.json` に記録）と、自分が配る名前を持つものを先に削除してから、新しくコピーします。パッケージが改名・削除したスキルは残留せず、このリポジトリが自分で書いたスキルには触れません
-- **リポジトリの clone を待ちません。** 4つのパッケージはいずれもこのリポジトリ自身の devDependencies なので、ここで `npm install` が済んでいれば使えます
-- **コピーは gitignore 済みで、ルートの lint からも除外されています。** どちらも `.claude/agents/` と `.claude/skills/` の全体を無視する形で、名前パターンは使いません（理由は後述）。名指しで戻すものは1つもありません。案件が自分で書く skill は `kit/skills/` に置き、フックがそのコピーを他と同じようにここへ配置するからです。生成物であって、ここで書いたものではありません
+- **各コマンドは再実行可能です。** 自分の前回の実行が入れたもの（`hora-core` は `.hora/equip-core.json`、スキルパッケージはそれぞれ `.hora/<パッケージ名>.json` に記録）と、自分が配る名前を持つものを先に削除してから、新しくコピーします。パッケージが改名・削除したスキルは残留しません。`.claude/skills/` に置いた自前のスキルも、パッケージが配るものと同じ名前なら削除されます。案件自身のスキルを `kit/skills/` に置き、最後に配置する（後述）のはそのためです
+- **リポジトリの clone を待ちません。** 4つの `hora-skills-ort-*` パッケージはこのリポジトリ自身の devDependencies で、`hora-skills-protocols` はその peer として npm が隣に入れるので、ここで `npm install` が済んでいればどれも使えます
+- **このリポジトリを npm workspace のメンバーにはしません。** `hora:init` が装備するのはこのリポジトリ自身の `node_modules/@openreachtech/` にあるパッケージですが、`hora-core resolve` は親の `node_modules` に巻き上げられたパッケージも見つけます。そのため、スキルパッケージを workspace のルートへ巻き上げる install をすると、`resolve` は `is installed but not equipped` で止まります。hora リポジトリは独立したリポジトリとして、自分の `npm install` で入れてください
+- **コピーは gitignore 済みで、ルートの lint からも除外されています。** どちらも `.claude/agents/` と `.claude/skills/` の全体を無視する形で、名前パターンは使いません（理由は [`skill-matching.ja.md`](./skill-matching.ja.md#名前のうち読む価値があるのは接頭辞だけです)）。名指しで戻すものは1つもありません。案件が自分で書く skill は `kit/skills/` に置き、フックがそのコピーを他と同じようにここへ配置するからです。生成物であって、ここで書いたものではありません
 
-配置されるのはこの4つで、もう1つは置かれた場所のまま読まれます。 **`@openreachtech/hora-ecosystem`** — 同じくこのリポジトリの devDependency で、関所5が「新しく書く前に」確認する社内パッケージのカタログです。どこにも配置されず、`node_modules/` の中でそのまま読まれます。レイアウトはパッケージ自身が自由に変えるものです（[`checkpoints.md`](https://github.com/openreachtech/hora-core/blob/main/kit/skills/hora-build/references/checkpoints.md) の関所5）。
+配置されるのはこれらで、もう1つは置かれた場所のまま読まれます。 **`@openreachtech/hora-ecosystem`** — 同じくこのリポジトリの devDependency で、関所5が「新しく書く前に」確認する社内パッケージのカタログです。どこにも配置されず、`node_modules/` の中でそのまま読まれます。レイアウトはパッケージ自身が自由に変えるものです（[`checkpoints.md`](https://github.com/openreachtech/hora-core/blob/main/kit/skills/hora-build/references/checkpoints.md) の関所5）。
 
 ---
 
 ## hora のファイルは、これらのスキル名を書きません
 
-[`checkpoints.md`](https://github.com/openreachtech/hora-core/blob/main/kit/skills/hora-build/references/checkpoints.md) も、[`stages.md`](https://github.com/openreachtech/hora-core/blob/main/kit/skills/hora-spec/references/stages.md) も、エージェント定義も、このページも書きません。**スキル名はパッケージのものであり、パッケージはそれを自由に変えられます** — そして書き留められた名前は、**静かに壊れる唯一の種類の写し**です。
-
-```
-パッケージがスキルを改名する
-       │
-       ▼
-Hora Kit    「<かつての名前> に委譲せよ」
-       ↑
-  何にもマッチしない。関所は規約無しで走り、
-  そして「通過した」と報告する
-```
-
-**古くなった手順は、両方を読んだ人が現れた瞬間に実物と食い違います。古くなった名前は、何とも食い違いません。** ただ解決しなくなるだけで、Hora Kit が持つ「スキルが見つからない」報告の仕組みは、そのとき飛ばされた規約を**合格した実行の下の注釈1行**に変えてしまいます。失敗が静かであってはならない、まさにその場所です。
-
-そこで、対応付けは実行時に、実際に配備されているものに対して行います。
-
-| | |
-|---|---|
-| **hora のファイル** | **作業を述べる** — 「このプロジェクトの CSS 規約」「バックグラウンドジョブの書き方」 |
-| **配備されたスキル** | **自分が何を扱うかを述べる。** 自身の `description:` に、スキル本体と一緒にパッケージが更新する |
-| **本体セッション** | **その2つを突き合わせ、選んだものを記録する** |
-
-`checkpoints.md` と `stages.md` は今も権威です — **各関所が何の作業を委譲するか**についてであって、どのスキルがそれを担うかについてではありません。
-
-### 突き合わせは本体セッションの仕事で、記録されます
-
-本体セッションは配備済みスキルの description を自分の文脈として渡されるので、**突き合わせができ、かつ書き留められる**唯一の場所です。選んだものはこう残ります。
-
-```markdown
-- [x] 15. UI  <!-- skills: <マッチした名前すべて>; digests: <パッケージバージョン> -->
-                                                       ← .hora/tasks/<version>/<feature-id>.md
-| review | <マッチした名前> | 2 findings |              ← .hora/acceptance/<version>/...
-```
-
-**エージェントが自分で選ぶことはありません。** 再実行のたびに違うものを選び、最初の実行がどれを使ったのかを下流の誰も言えなくなるからです。選択を記録することは、パッケージの改名を可視にもします — 前回はある関所に5つマッチし、今回は4つ、という差分になります。
-
-### エージェントに届くのはスキル本体ではなく、そのダイジェストです
-
-**マッチしたスキルは数千行に及び、それを読むエージェントのターン全部で常駐し続けます。** 関所のコストは常駐サイズとターン数の積に近いので、`/hora-build` が implementer に渡すのは `.hora/digests/<skill-name>.md` — 同じ規約を短くしたもので、マッチしたスキルにインストール済みバージョンのダイジェストが無ければ、そのとき [`hora-digester`](https://github.com/openreachtech/hora-core/blob/main/kit/agents/hora-digester.md) が書きます。上の記録が名前と並べて由来バージョンを残しているのは、そのためです。
-
-**ダイジェストは写しであり、このページ冒頭の規則が認める唯一の写しです。** 写しが危険なのは、静かに古びるからです。ダイジェストは由来したパッケージバージョンを自分のヘッダに持つので、そのバージョンがインストールされている間しか読まれず、パッケージが更新されれば、次に読まれる前に全部が書き直されます。エージェントの常駐量を減らすだけで、何も決めません。
-
-**両者が食い違ったとき決めるのは、スキル本体の文面です。** ダイジェストは出典ファイルを名指ししていて、疑問が残った時点でエージェントはそのファイルを開きます — 記述が薄いとき、そこを見ろと書かれているとき、これから書くものがダイジェストの説明そのものだと言い切れないとき。だから短く書きすぎた規約のコストは「1回の読み込み」であって、規約が失われることではありません。
-
-**スキルそのものが合否基準である工程は、この経路を通りません。** 関所8のセキュリティ監査と検収レビューはスキルを丸ごと invoke します。コードを書くエージェントには「短い版では足りない」と気づく瞬間がありますが、監査にはそれが無いからです — 抜けている検査は、誰も尋ねようと思いつかない検査です。**要約された検査リストは短い検査リストであり、そして合格を報告します。**（[`structure.md`](https://github.com/openreachtech/hora-core/blob/main/kit/skills/hora/references/structure.md)「How the match is made」）
-
-### 名前のうち読む価値があるのは接頭辞だけです
-
-| 接頭辞 | ドメイン | 対象 |
-|---|---|---|
-| `hor-` | `backend` | バックエンドリポジトリ |
-| `hof-` | `frontend` | フロントエンドリポジトリ |
-| `hoc-` | `core` | どちらでも |
-| `hos-` | `support` | どちらの面でもない — コードの周りの仕事 |
-
-ドメインごとにパッケージが分かれています（`hora-skills-ort-core`・`hora-skills-ort-renchan`・`hora-skills-ort-furo`・`hora-skills-ort-support`）。したがって **ドメインの選択は、入れるパッケージの選択そのものです。** フロントエンドが無いプロジェクトは `-ort-furo` を devDependencies と `hora:init` から外すだけで、渡すオプションも package.json に書く指定もありません。各パッケージは自分のペイロードだけを配り、自分の記録が名指すものだけを削除するので、後から1つ外せばそのスキルだけが消え、他には触れません。
-
-**`hoc-` は `core` ドメインであって、`hora-core` コマンドではありません。** ここでは両方の名前が出てきますが、指すものが違います。`hora-core` が配置するのは `@openreachtech/hora` で、そのパッケージは `hoc-` スキルを1つも配りません。`hoc-` スキルはすべて `hora-skills-ort-core` から来ます。
-
-どの面に仕えるスキルかは、その先を読む前に分かります。**接頭辞の後ろはラベルであって、分類ではありません** — フロントエンドアプリの操作クライアントを扱うスキルと、バックエンドサーバーの SDL を扱うスキルがあり、名前の違いは単語1つ分しかありません。**どちらがどちらかを言えるのは description だけ**で、名前の語感で選ぶのは間違ったスキルが呼ばれる典型です。
-
-上の除外リストが `hor-*`/`hof-*`/`hoc-*` のパターンではなく許可リストなのも同じ理由です — マッチしなくなった拒否リストは、そうなったことを何も言いません。
+**スキル名はパッケージのものであり、パッケージはそれを自由に変えられます。** だから hora のファイルはスキル名を書き留めません。関所は作業を述べ、配備されたスキルは自分が何を扱うかを自身の `description:` で述べ、本体セッションが実行時にその2つを突き合わせて、選んだものを記録します。突き合わせの仕方、エージェントに何が届くのか、名前のうちなぜ接頭辞だけが読む価値を持つのかは [`skill-matching.ja.md`](./skill-matching.ja.md) にあります。
 
 ---
 
@@ -250,6 +191,7 @@ description で突き合わせることは、改名の問題を消しますが�
 | | |
 |---|---|
 | 各関所が何の作業を委譲するかの権威 | [`checkpoints.md`](https://github.com/openreachtech/hora-core/blob/main/kit/skills/hora-build/references/checkpoints.md) |
+| 関所がスキル名を書かずにスキルへたどり着く仕組み | [`skill-matching.ja.md`](./skill-matching.ja.md) |
 | 境界の規則としての記述 | [`structure.md`](https://github.com/openreachtech/hora-core/blob/main/kit/skills/hora/references/structure.md) の "The division of labor" と "No hora file ever names one of those skills" |
 | なぜこの設計なのか | [`architecture.ja.md`](./architecture.ja.md) |
 | 各コマンドが何をしているか | `hora-core` の [`commands.ja.md`](https://github.com/openreachtech/hora-core/blob/main/docs/commands.ja.md) |

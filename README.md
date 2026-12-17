@@ -81,6 +81,8 @@ Do this before writing `specs/` — once the repository holds commits of its own
 
 **Either way, run `npm install` in the new repository before `/hora`. Without it there is no `/hora` to run.** This repository authors no skill and no agent of its own. `/hora` and the five skills it orders come from [`@openreachtech/hora`](https://github.com/openreachtech/hora-core), and the procedures they delegate to from the four skills packages: [`-ort-core`](https://github.com/openreachtech/hora-skills-ort-core), [`-ort-renchan`](https://github.com/openreachtech/hora-skills-ort-renchan), [`-ort-furo`](https://github.com/openreachtech/hora-skills-ort-furo) and [`-ort-support`](https://github.com/openreachtech/hora-skills-ort-support). A `postinstall` hook places all of them into `.claude/`, and then runs `hora-core resolve`, which writes the stack those packages declare to `.hora/stack/resolved.json`. A fresh clone has an empty `.claude/` until that has run.
 
+**Keep the new repository out of any npm workspace.** A workspace install hoists the skills packages out of its own `node_modules/`, where `hora:init` does not equip them, and `hora-core resolve` then stops. [`docs/skills.md`](./docs/skills.md#how-the-skills-reach-the-session) says why.
+
 The third package, `@openreachtech/hora-ecosystem`, is the catalog checkpoint 5 checks before anything is written new. It is never placed anywhere — it is read where npm put it.
 
 ### 2. Write the spec
