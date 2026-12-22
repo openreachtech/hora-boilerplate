@@ -63,7 +63,7 @@ id_ed25519
 # simply start being committed here. Ignoring whole cannot fail that way.
 # Nothing has to be named back in. A skill the project writes itself is kept
 # at kit/skills/, and the hook places a copy of it here like any other, so
-# everything under .claude/ is generated, whoever wrote it.
+# everything in these two directories is generated, whoever wrote it.
 /.claude/agents/*
 /.claude/skills/*
 
