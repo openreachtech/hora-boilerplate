@@ -1,0 +1,41 @@
+{
+  "permissions": {
+    "deny": [
+      "Read(/**/.env)",
+      "Read(/**/.env.local)",
+      "Read(/**/.env.*.local)",
+      "Read(/.env.production)",
+      "Bash(git reset --hard*)",
+      "Bash(git -C * reset --hard*)",
+      "Bash(git clean *)",
+      "Bash(git -C * clean -*)",
+      "Bash(git -C * clean * -f*)",
+      "Bash(git checkout -- *)",
+      "Bash(git -C * checkout -- *)",
+      "Bash(git checkout .)",
+      "Bash(git -C * checkout .)",
+      "Bash(git checkout HEAD -- *)",
+      "Bash(git -C * checkout HEAD -- *)",
+      "Bash(git checkout -f*)",
+      "Bash(git -C * checkout -f*)",
+      "Bash(git checkout --force*)",
+      "Bash(git -C * checkout --force*)",
+      "Bash(git switch -f*)",
+      "Bash(git -C * switch -f*)",
+      "Bash(git switch --discard-changes*)",
+      "Bash(git -C * switch --discard-changes*)",
+      "Bash(git restore .)",
+      "Bash(git -C * restore .)",
+      "Bash(git restore -- *)",
+      "Bash(git -C * restore -- *)",
+      "Bash(git restore --worktree *)",
+      "Bash(git -C * restore --worktree *)",
+      "Bash(git restore -W *)",
+      "Bash(git -C * restore -W *)",
+      "Bash(git stash drop*)",
+      "Bash(git -C * stash drop*)",
+      "Bash(git stash clear*)",
+      "Bash(git -C * stash clear*)"
+    ]
+  }
+}
