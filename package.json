@@ -7,6 +7,7 @@
   "type": "module",
   "scripts": {
     "audit:actions": "node node_modules/@openreachtech/mentsu-github-actions-inspector/scripts/audit-action-version.js",
+    "audit:lockfile": "folder=$(mktemp -d) && npm install --prefix \"$folder\" --no-save --ignore-scripts --loglevel=error --registry=https://registry.npmjs.org @openreachtech/mentsu-audit-report@0.0.0 && node \"$folder/node_modules/@openreachtech/mentsu-audit-report/scripts/audit-lockfile.js\"",
     "audit:npm": "node node_modules/@openreachtech/mentsu-npm-audit-gate/scripts/npm-audit-gate.js scripts/stopgap-audit/IGNORED_ADVISORIES.js",
     "hora:init": "sh scripts/hora-init.sh",
     "l": "npm run lint",
@@ -32,9 +33,9 @@
   },
   "overrides": {
     "brace-expansion@1": "^1.1.21",
-    "brace-expansion@5": "^5.0.12",
+    "brace-expansion@5": "^5.1.6",
     "cross-spawn": "^7.1.2",
-    "minimatch": "^11.0.10",
+    "minimatch": "^11.0.25",
     "semver": "^7.8.6"
   }
 }

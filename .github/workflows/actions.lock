@@ -7,10 +7,14 @@ workflows:
         - 'actions/checkout@v7'
     '.github/workflows/fill-publish-version.yml':
         - 'actions/github-script@v9'
-    '.github/workflows/main-guard.yml': []
+    '.github/workflows/lint.yml':
+        - 'actions/checkout@v7'
+        - 'actions/setup-node@v7'
+    '.github/workflows/main-guard.yml':
+        - 'actions/checkout@v7'
     '.github/workflows/release.yml':
         - 'actions/github-script@v9'
-    '.github/workflows/lint.yml':
+    '.github/workflows/weekly-audit.yml':
         - 'actions/checkout@v7'
         - 'actions/setup-node@v7'
 dependencies:

@@ -1,0 +1,56 @@
+name: Weekly Audit
+
+on:
+  schedule:
+    # Mondays 03:23 JST, off the hour, when GitHub delays scheduled runs the most.
+    - cron: '23 18 * * 0'
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  weekly-audit:
+    name: Weekly Audit
+
+    # private repository: self-hosted
+    # public repository: github-hosted
+    runs-on: ${{ fromJSON(github.event.repository.private && '["self-hosted", "light"]' || '["ubuntu-latest"]') }}
+
+    timeout-minutes: 10
+
+    steps:
+      # ⚠️ Actions are named by their major tag, and actions.lock pins the commit each one runs.
+      # Regenerate the lockfile with `gh actions-lock --no-narrow`: without the flag the tool
+      # rewrites a major tag to a full one, and the lockfile stops following the major.
+      - name: 🛎️ Checkout repository code
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: 🏗️ Use Node.js
+        uses: actions/setup-node@v7
+        with:
+          package-manager-cache: false
+          node-version: lts/*
+
+      - name: 🛡️ Audit lockfile
+        run: npm run audit:lockfile
+
+      - name: 📦 Install packages
+        id: install
+        run: npm ci
+
+      - name: 🛡️ npm audit
+        run: npm run audit:npm
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+
+      # Runs even when npm audit fails, so that one run reports both.
+      - name: 🛡️ Audit action versions
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        run: npm run audit:actions
