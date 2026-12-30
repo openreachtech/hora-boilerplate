@@ -2,8 +2,8 @@ name: Weekly Audit
 
 on:
   schedule:
-    # Mondays 03:41 JST, off the hour, when GitHub delays scheduled runs the most.
-    - cron: '41 18 * * 0'
+    # Mondays 03:23 JST, off the hour, when GitHub delays scheduled runs the most.
+    - cron: '23 18 * * 0'
   workflow_dispatch:
 
 concurrency:
@@ -46,7 +46,7 @@ jobs:
         run: npm ci
 
       - name: 🛡️ npm audit
-        run: npm run audit:npm -- --severity=high
+        run: npm run audit:npm
         env:
           GITHUB_TOKEN: ${{ github.token }}
 
