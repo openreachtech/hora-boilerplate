@@ -16,6 +16,9 @@ jobs:
   main-guard:
     name: Main Guard
 
+    permissions:
+      contents: read
+
     # private repository: self-hosted
     # public repository: github-hosted
     runs-on: ${{ fromJSON(github.event.repository.private && '["self-hosted", "light"]' || '["ubuntu-latest"]') }}
@@ -51,3 +54,55 @@ jobs:
               exit 1
               ;;
           esac
+
+      # ⚠️ Actions are named by their major tag, and actions.lock pins the commit each one runs.
+      # Regenerate the lockfile with `gh actions-lock --no-narrow`: without the flag the tool
+      # rewrites a major tag to a full one, and the lockfile stops following the major.
+      - name: 🛎️ Checkout release branch history
+        if: startsWith(github.head_ref, 'release/')
+        uses: actions/checkout@v7
+        with:
+          # ⚠️ The default ref is the synthetic merge of the pull request, which is itself
+          # a merge commit, so the branch head is checked out instead.
+          ref: ${{ github.event.pull_request.head.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Validate merge commits of release branch
+        if: startsWith(github.head_ref, 'release/')
+        shell: bash
+        env:
+          BASE_REF: ${{ github.base_ref }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          set -euo pipefail
+
+          # A trunk merged into its own work branch leaves a merge whose later parent sits on the
+          # first-parent line of the trunk, where a merged work branch only ever brings its own tip.
+          head_line=$(git rev-list --first-parent "$HEAD_SHA")
+          base_line=$(git rev-list --first-parent "origin/${BASE_REF}")
+          merge_rows=$(git rev-list --merges --parents "origin/${BASE_REF}..${HEAD_SHA}")
+          mainline=$'\n'"${head_line}"$'\n'"${base_line}"$'\n'
+
+          back_merges=()
+          while read -r merge_sha _ later_parents; do
+            for parent in $later_parents; do
+              case "$mainline" in
+                *$'\n'"$parent"$'\n'*)
+                  back_merges+=("$merge_sha")
+                  break
+                  ;;
+              esac
+            done
+          done <<< "$merge_rows"
+
+          if (( ${#back_merges[@]} == 0 )); then
+            echo "No merge commit brings a trunk into another branch of the release."
+            exit 0
+          fi
+
+          for merge_sha in "${back_merges[@]}"; do
+            echo "::error::Merge commit that brings a trunk into another branch of the release: $(git log -1 --format='%h %s' "$merge_sha")"
+          done
+          echo "::error::Bring a work branch up to date with 'git rebase -r', never by merging the trunk into it."
+          exit 1
