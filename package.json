@@ -7,6 +7,7 @@
   "type": "module",
   "scripts": {
     "audit:actions": "node node_modules/@openreachtech/mentsu-github-actions-inspector/scripts/audit-action-version.js",
+    "audit:lockfile": "folder=$(mktemp -d) && npm install --prefix \"$folder\" --no-save --ignore-scripts --loglevel=error --registry=https://registry.npmjs.org @openreachtech/mentsu-audit-report@0.0.0 && node \"$folder/node_modules/@openreachtech/mentsu-audit-report/scripts/audit-lockfile.js\"",
     "audit:npm": "node node_modules/@openreachtech/mentsu-npm-audit-gate/scripts/npm-audit-gate.js scripts/stopgap-audit/IGNORED_ADVISORIES.js",
     "hora:init": "sh scripts/hora-init.sh",
     "l": "npm run lint",
