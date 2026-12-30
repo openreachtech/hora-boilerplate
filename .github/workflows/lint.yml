@@ -66,6 +66,11 @@ jobs:
           echo "node  : $(node -v)"
           echo "npm   : $(npm -v)"
 
+      # ⚠️ This gate runs before npm ci, because npm ci fetches whatever URL the lockfile names.
+      # `npm audit signatures` is no substitute: it checks the copy in the registry, not the installed one.
+      - name: 🛡️ Audit lockfile
+        run: npm run audit:lockfile
+
       - name: 📦 Install packages
         run: npm ci
 
