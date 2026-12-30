@@ -32,8 +32,8 @@ jobs:
       - name: 🛎️ Checkout repository code
         uses: actions/checkout@v7
         with:
-          # The ja/en pair check diffs against the PR's base branch, and a
-          # shallow checkout cannot resolve a merge base for that.
+          # The ja/en pair check diffs against the PR's base branch, and the secret
+          # scan reads every commit. A shallow checkout holds neither.
           fetch-depth: 0
 
           # ⚠️ Checkout otherwise leaves the token in .git/config for the rest
@@ -70,6 +70,52 @@ jobs:
       # `npm audit signatures` is no substitute: it checks the copy in the registry, not the installed one.
       - name: 🛡️ Audit lockfile
         run: npm run audit:lockfile
+
+      # ⚠️ gitleaks exits with 0 when git cannot read the range, so any error it logs fails the step too.
+      # Raise the version together with both checksums, taken from `gitleaks_<version>_checksums.txt` of its release.
+      - name: 🛡️ Scan commits for secrets
+        shell: bash
+        env:
+          GITLEAKS_VERSION: 8.30.1
+          GITLEAKS_SHA256_X64: 551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb
+          GITLEAKS_SHA256_ARM64: e4a487ee7ccd7d3a7f7ec08657610aa3606637dab924210b3aee62570fb4b080
+          COMMIT_RANGE: ${{ github.event.pull_request.base.sha }}..${{ github.event.pull_request.head.sha }}
+        run: |
+          set -euo pipefail
+
+          case "$(uname -m)" in
+            x86_64)
+              platform=linux_x64
+              checksum=$GITLEAKS_SHA256_X64
+              ;;
+            aarch64)
+              platform=linux_arm64
+              checksum=$GITLEAKS_SHA256_ARM64
+              ;;
+            *)
+              echo "::error::No gitleaks checksum is pinned for '$(uname -m)'."
+
+              exit 1
+              ;;
+          esac
+
+          archive="$RUNNER_TEMP/gitleaks.tar.gz"
+          error_log="$RUNNER_TEMP/gitleaks-error.log"
+
+          curl -fsSL --retry 3 -o "$archive" \
+            "https://github.com/gitleaks/gitleaks/releases/download/v${GITLEAKS_VERSION}/gitleaks_${GITLEAKS_VERSION}_${platform}.tar.gz"
+          echo "$checksum  $archive" | sha256sum --check --strict
+          tar -xzf "$archive" -C "$RUNNER_TEMP" gitleaks
+
+          if ! "$RUNNER_TEMP/gitleaks" git . --no-banner --no-color --redact --verbose \
+            --log-level error --log-opts "$COMMIT_RANGE" 2> "$error_log" || [ -s "$error_log" ]; then
+            cat "$error_log"
+            echo "::error::gitleaks found a secret, or could not read '$COMMIT_RANGE'. Revoke a leaked secret first, since a later commit does not remove it."
+
+            exit 1
+          fi
+
+          echo "No secret in $COMMIT_RANGE ($(git rev-list --count "$COMMIT_RANGE") commits)"
 
       - name: 📦 Install packages
         run: npm ci
